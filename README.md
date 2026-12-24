@@ -1,175 +1,217 @@
-# Reaction Rush — Arduino Uno R3 + 16×2 I2C LCD
+# 🎮 Reaction Rush!
 
-A fast reaction game with three LEDs (blue, red, green), three matching buttons,
-and a 16×2 character LCD on an I2C backpack.
+<p align="center">
+  <b>A fast-paced reaction game for Arduino Uno R3</b> — with 3 LEDs, 3 matching buttons, an optional 16×2 I2C LCD, EEPROM high score, and difficulty ramping.
+</p>
 
-An LED lights up at random; press its button before the window closes. Wrong
-buttons, slow reactions, and false starts cost lives. The LCD shows what to do,
-your score, lives, level, and round results. The high score is saved in EEPROM.
+<p align="center">
+  <a href="https://github.com/Hanoon-Shameer/Reaction-Rush-/stargazers">
+    <img src="https://img.shields.io/github/stars/Hanoon-Shameer/Reaction-Rush-?style=social" alt="GitHub stars" />
+  </a>
+  <a href="https://github.com/Hanoon-Shameer/Reaction-Rush-/forks">
+    <img src="https://img.shields.io/github/forks/Hanoon-Shameer/Reaction-Rush-?style=social" alt="GitHub forks" />
+  </a>
+  <a href="https://github.com/Hanoon-Shameer/Reaction-Rush-/watchers">
+    <img src="https://img.shields.io/github/watchers/Hanoon-Shameer/Reaction-Rush-?style=social" alt="GitHub watchers" />
+  </a>
+</p>
 
-## Parts
+<p align="center">
+  <a href="https://github.com/Hanoon-Shameer/Reaction-Rush-/issues">
+    <img src="https://img.shields.io/github/issues/Hanoon-Shameer/Reaction-Rush-?color=brightgreen" alt="Open issues" />
+  </a>
+  <a href="https://github.com/Hanoon-Shameer/Reaction-Rush-/network/members">
+    <img src="https://img.shields.io/github/repo-size/Hanoon-Shameer/Reaction-Rush-" alt="Repository size" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/Hanoon-Shameer/Reaction-Rush-" alt="License" />
+  </a>
+  <a href="https://www.arduino.cc/en/software">
+    <img src="https://img.shields.io/badge/Arduino-Uno%20R3-blue?logo=arduino" alt="Arduino Uno R3" />
+  </a>
+</p>
 
-- Arduino Uno R3
-- 3 × LEDs (blue, red, green)
-- 3 × 1K resistors, one per LED
-- 3 × tactile buttons (or momentary switches)
-- 16×2 LCD with I2C backpack (PCF8574 or MCP23008, usually address `0x3F` or `0x27`)
-- Breadboard and jumper wires
+---
 
-## Wiring
+## 🎯 Overview
 
-### LEDs and buttons
+**Reaction Rush!** is a standalone Arduino game that tests your reflexes. One of three LEDs (blue, red, or green) lights up at random — press its matching button as fast as you can before the reaction window closes. Wrong buttons, timeouts, and false starts cost lives. Every 5 hits levels up, shrinking the window and speeding up the game.
 
-| Component | Arduino Uno pin | Connection |
-|---|---|---|
-| Blue LED | D9 | D9 → LED anode (+, longer leg); LED cathode (−) → 1K resistor → GND |
-| Red LED | D10 | D10 → LED anode; LED cathode → 1K resistor → GND |
-| Green LED | D11 | D11 → LED anode; LED cathode → 1K resistor → GND |
-| Blue button | D2 | D2 → button → GND |
-| Red button | D3 | D3 → button → GND |
-| Green button | D4 | D4 → button → GND |
+Built with zero external libraries beyond a single LCD driver, runs entirely on the Arduino Uno's ATmega328P, and saves your high score in EEPROM so it survives power cycles.
 
-Notes:
+## ✨ Features
 
-- Use **one resistor per LED**. A shared resistor is fine for single-LED rounds,
-  but the game flashes all three LEDs together for feedback.
-- The buttons use the Uno's internal pull-ups, so they connect straight to GND.
-  No external button resistors are needed.
-- Keep D0/D1 free for USB Serial.
-- 1K resistors are safe; the LEDs will be a little dimmer than with 220–330 Ω.
+- 🔴 🔵 🟢 **Three LEDs** (red, blue, green) with matching buttons
+- ⚡ **Non-blocking game loop** — responsive, millisecond-accurate timing
+- 📈 **Difficulty ramping** — reaction window shrinks every level
+- 💾 **EEPROM high score** — persists across resets and power cycles
+- 📺 **Optional 16×2 I2C LCD** — shows title, target color, score/lives/level, hits, misses, and game over
+- 🖥️ **Serial Monitor output** — 115200 baud game log
+- 🛡️ **Debounced inputs** — no false triggers
+- 📄 **MIT licensed** — free to use, modify, and distribute
 
-For a 4-pin tactile button, place it across the breadboard's center gap and
-connect one side to the digital pin and the opposite side to GND.
+## 🔌 Wiring
 
-### I2C LCD
+### LEDs & Buttons
 
-Connect the 4 pins on the LCD's I2C backpack to the Uno:
+| Component | Uno Pin | Wiring |
+|-----------|---------|--------|
+| Blue LED  | D9      | D9 → LED anode → 1K resistor → GND |
+| Red LED   | D10     | D10 → LED anode → 1K resistor → GND |
+| Green LED | D11     | D11 → LED anode → 1K resistor → GND |
+| Blue button | D2   | D2 → button → GND |
+| Red button  | D3   | D3 → button → GND |
+| Green button| D4   | D4 → button → GND |
 
-| LCD backpack pin | Arduino Uno pin |
-|---|---|
-| GND | GND |
-| VCC | 5V |
-| SDA | A4 |
-| SCL | A5 |
+Buttons use the Uno's internal pull-ups — connect straight to GND, no external resistors needed.
 
-Notes:
+### I2C LCD (optional)
 
-- The sketch uses the `hd44780` library with auto address detection, so you do
-  **not** need to know whether the backpack is at `0x3F`, `0x27`, or another
-  common address.
-- If the LCD is blank but the backlight is on, adjust the small blue contrast
-  potentiometer on the back of the LCD/backpack with a small screwdriver.
-- If the backlight is off, check VCC/GND and the backpack jumper (if present).
-- The game still runs with Serial-only output if the LCD is not connected or
-  fails to initialize; the Serial Monitor will report the LCD status.
+| LCD Backpack | Uno Pin |
+|--------------|---------|
+| GND          | GND     |
+| VCC          | 5V      |
+| SDA          | A4      |
+| SCL          | A5      |
 
-## Arduino library
+The sketch auto-detects the backpack address (`0x3F`, `0x27`, etc.). If the LCD shows white blocks only, press the Uno reset button once after wiring.
 
-The sketch needs the `hd44780` library installed. It was installed here with:
+### Quick Wiring Diagram
 
-```powershell
-& "C:\Program Files\Arduino CLI\arduino-cli.exe" lib install hd44780
+```
+      Uno R3                          LCD Backpack
+  +------------------+       +-------------------+
+  |                  |       |   GND   --- GND   |
+  |  D9   ---[1K]--+--[LED]--|   VCC   --- 5V    |
+  |  D10  ---[1K]--+--[LED]--|   SDA   --- A4    |
+  |  D11  ---[1K]--+--[LED]--|   SCL   --- A5    |
+  |  D2   ----o---|   |              Arduino IDE |
+  |  D3   ----o---|   |       Serial Monitor:   |
+  |  D4   ----o---|   |       115200 baud       |
+  |                  |       +-------------------+
+  +------------------+
+
+o = button to GND   (internal pull-up enabled)
 ```
 
-In the Arduino IDE, install it from **Sketch → Include Library → Manage
-Libraries… → search "hd44780" → Install**.
+## 🎮 How to Play
 
-## Game rules
-
-1. Press any button to start.
-2. After a short random delay, one LED lights up.
-3. Press the matching button as fast as you can.
-4. You lose a life when you:
-   - press the wrong button (`WRONG`),
-   - run out of time (`TOO SLOW`), or
-   - press a button during the random pre-light delay (`TOO EARLY` / false start).
-5. You start with 3 lives. Every 5 hits increases the level:
-   - reaction window starts at 1200 ms and shrinks by 80 ms per level,
-     down to 450 ms,
-   - the random pre-light delay also gets shorter.
-6. At 0 lives, the game ends. Press any button to play again.
+1. **Start** — press any button.
+2. **Countdown** — LEDs chase blue → red → green.
+3. **Round** — after a short delay, one LED lights up. Press its matching button fast.
+4. **Score** — each hit earns points: base + speed bonus + streak bonus.
+5. **Lives** — wrong button, timeout, or pressing too early costs one of 3 lives.
+6. **Level up** — every 5 hits increases the level; the window shrinks.
+7. **Game over** — at 0 lives. Press any button to restart.
 
 ### Scoring
 
-Each hit is worth:
+Each hit = **100 base** + **up to 100 speed bonus** (faster = more) + **streak bonus** (+10 per consecutive hit, capped at 50).
 
-- 100 base points
-- up to 100 speed bonus points (faster = more)
-- streak bonus: +10 per consecutive hit, capped at +50
+A miss resets the streak to zero.
 
-A miss resets the streak.
+### LCD Screen Guide
 
-## LCD screen guide
+| Line 1 | Line 2 | Meaning |
+|--------|--------|---------|
+| `REACTION RUSH` | `HS:0 Press!` | Ready screen — press any button |
+| `GET READY...` | `3` / `2` / `1` | Countdown |
+| `WAIT FOR IT...` | `S:0 L:3 Lv1` | Random delay — don't press yet |
+| `PRESS: BLUE` | `S:0 L:3 Lv1` | Target color active — press now! |
+| `HIT +184 218ms` | `S:184 L:3 Lv1` | Correct press |
+| `MISS: WRONG` | `S:0 L:2 Lv1` | Wrong button |
+| `MISS: TOO SLOW` | `S:0 L:2 Lv1` | Timeout |
+| `MISS: TOO EARLY` | `S:0 L:2 Lv1` | False start |
+| `GAME OVER` | `S:123  HI:456` | Game over — press any button |
 
-| LCD line 1 | LCD line 2 | Meaning |
-|---|---|---|
-| `REACTION RUSH` | `HS:0 Press!` | Ready. `HS` is the saved high score. Press any button to start. |
-| `GET READY...` | `3` / `2` / `1` | Countdown. The LEDs chase blue → red → green. |
-| `WAIT FOR IT...` | `S:0 L:3 Lv1` | Random delay. Do **not** press yet. `S` = score, `L` = lives, `Lv` = level. |
-| `PRESS: BLUE` | `S:0 L:3 Lv1` | The blue LED is on. Press the blue button now. Same for `RED` and `GREEN`. |
-| `HIT +184 218ms` | `S:184 L:3 Lv1` | Correct press. Points earned and reaction time in ms. |
-| `MISS: WRONG` | `S:0 L:2 Lv1` | Wrong button. Lives update immediately. |
-| `MISS: TOO SLOW` | `S:0 L:2 Lv1` | The reaction window ran out. |
-| `MISS: TOO EARLY` | `S:0 L:2 Lv1` | You pressed during the random delay (false start). |
-| `GAME OVER` | `S:123  HI:456` | Final score and current high score. Press any button to return to the ready screen. |
+`S` = score · `L` = lives · `Lv` = level · `HS` / `HI` = high score
 
-## Serial Monitor
+## 🛠️ Build & Upload
 
-Open the Serial Monitor at **115200 baud**. It shows the same events plus more
-detail: high score, level ups, full hit results with streaks, misses, game over
-stats, and the new high score when one is set. If the LCD fails to initialize,
-the status is printed here.
+### Prerequisites
 
-## Build with Arduino CLI
-
-From this folder:
+1. Install [Arduino CLI](https://github.com/arduino/arduino-cli) (v1.6.1+)
+2. Install the AVR core:
 
 ```powershell
-& "C:\Program Files\Arduino CLI\arduino-cli.exe" compile --fqbn arduino:avr:uno ReactionGame
+arduino-cli core update-index
+arduino-cli core install arduino:avr
 ```
 
-If a COM port is connected, upload with:
+3. Install the LCD library:
 
 ```powershell
-& "C:\Program Files\Arduino CLI\arduino-cli.exe" upload --fqbn arduino:avr:uno -p COM5 ReactionGame
+arduino-cli lib install hd44780
 ```
 
-Replace `COM5` with the actual port. Find ports with:
+### Compile
 
 ```powershell
-& "C:\Program Files\Arduino CLI\arduino-cli.exe" board list
+arduino-cli compile --fqbn arduino:avr:uno ReactionGame
 ```
 
-The sketch can also be opened directly in the Arduino IDE:
-`ReactionGame/ReactionGame.ino`.
+### Upload
 
-## Hardware test checklist
+```powershell
+arduino-cli board list          # find your COM port
+arduino-cli upload --fqbn arduino:avr:uno -p COM5 ReactionGame
+```
 
-- [ ] Each LED lights when its state is reached during a game.
-- [ ] Each button is detected only once per press (no double counting).
-- [ ] Holding a button through the end of a round does not cause an instant
-      press in the next round.
-- [ ] Correct button before the window closes scores points.
-- [ ] Wrong button costs a life and resets the streak.
-- [ ] Waiting too long costs a life.
-- [ ] Pressing during the random delay is treated as a false start.
-- [ ] The reaction window visibly shortens as levels increase.
-- [ ] Three misses end the game and blink the LEDs.
-- [ ] A new high score survives power cycling the Uno.
-- [ ] LCD shows the ready screen on boot.
-- [ ] LCD shows the target color during each round.
-- [ ] LCD shows hit points, reaction time, misses, and lives correctly.
-- [ ] LCD shows game over and returns to the ready screen after a button press.
+Replace `COM5` with your actual port.
 
-## Troubleshooting
+Or open `ReactionGame/ReactionGame.ino` directly in the Arduino IDE and click **Upload**.
 
-- **LCD is completely blank:** check GND/VCC/SDA/SCL wiring, then adjust the
-  contrast pot. Make sure SDA is on A4 and SCL is on A5.
-- **LCD backlight on but no characters:** almost always the contrast pot.
-- **Serial says `LCD init failed`:** the backpack was not found on the I2C bus.
-  Check wiring and power. The game will still run with Serial output.
-- **Game does not start:** confirm a button is wired between its digital pin
-  (D2/D3/D4) and GND, and that the matching LED is on D9/D10/D11 through its
-  1K resistor.
-- **A color is wrong:** the code maps blue → D9/D2, red → D10/D3, green →
-  D11/D4. Swap the wire if your physical layout differs.
+## 📁 Project Structure
+
+```
+Reaction Rush!/
+├── ReactionGame/
+│   └── ReactionGame.ino   # Main game sketch
+├── LICENSE                # MIT License
+└── README.md              # This file
+```
+
+## 🧪 Hardware Test Checklist
+
+- [ ] Each LED lights during its round
+- [ ] Each button registers once per press
+- [ ] Holding a button doesn't auto-trigger the next round
+- [ ] Correct button before timeout scores points
+- [ ] Wrong button costs a life and resets streak
+- [ ] Timeout costs a life
+- [ ] Pressing during the random delay is a false start
+- [ ] Reaction window shortens as level increases
+- [ ] Three misses trigger game over
+- [ ] High score survives power cycle
+- [ ] LCD shows all screen states correctly
+- [ ] Serial Monitor output matches LCD display
+
+## 🐛 Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| LCD shows white blocks only | Press Uno reset once; adjust contrast pot |
+| `LCD init failed` in Serial | Check SDA→A4, SCL→A5 wiring; confirm VCC/GND |
+| Game doesn't start | Verify buttons connect pin→GND; LEDs on D9/D10/D11 |
+| Wrong color lights up | Swap LED/button wires to match D9/D2, D10/D3, D11/D4 |
+| Serial Monitor blank | Set baud to 115200; press Uno reset |
+
+## 📜 License
+
+This project is licensed under the [MIT License](LICENSE) — see the `LICENSE` file for details.
+
+## 🤝 Contributing
+
+Contributions are welcome! Feel free to open issues or submit pull requests.
+
+1. Fork the repo
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+---
+
+<p align="center">
+  Built with ❤️ and Arduino Uno R3 · <a href="https://github.com/Hanoon-Shameer/Reaction-Rush-">View on GitHub</a>
+</p>
